@@ -21,8 +21,7 @@ enum class MijoMood(@DrawableRes val res: Int) {
     HELLO(R.drawable.mijo_hello),
     LISTENING(R.drawable.mijo_listening),
     THINKING(R.drawable.mijo_thinking),
-    HAPPY(R.drawable.mijo_happy),
-    HERO(R.drawable.mijo_hero)
+    HAPPY(R.drawable.mijo_happy)
 }
 
 /** The mascot, gently "simmering" up and down so it always feels alive. */

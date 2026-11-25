@@ -92,6 +92,10 @@ Cook mode (`ui/cook`) combines `TextToSpeech` and a continuous `SpeechRecognizer
 
 The chatbot is hybrid. `ChefBrain` detects intents with keywords over the Room data and answers offline. When it does not understand a question and a Gemini key is configured, `SousChef` sends it to Gemini with the user's own recipes and pantry in the system prompt. Any network failure falls back to a friendly local answer.
 
+## Keeping the app light
+
+The team's four MP4 animations (12 MB) were cut out and converted to transparent animated WebP at 300 px and 12 frames per second, 1.9 MB for the four of them. Still pictures of Mijo are WebP at 480 px, the logo at 600 px. Fonts are subset to Latin characters, which brings them from 1.5 MB to 0.3 MB. Recipe photos are not bundled at all: Coil downloads each one once, decodes it at the size it takes on screen and keeps it in its disk cache. Release builds go through R8 with resource shrinking, which removes the thousands of unused Material icons. All bundled assets together weigh about 2.4 MB.
+
 ## Debugging
 
 These are the tools we used and the problems the code handles.

@@ -16,7 +16,7 @@ import com.mijo.recipebox.R
 
 @RawRes
 private fun animationFor(mood: MijoMood): Int = when (mood) {
-    MijoMood.HELLO, MijoMood.HERO -> R.raw.mijo_anim_hello
+    MijoMood.HELLO -> R.raw.mijo_anim_hello
     MijoMood.LISTENING -> R.raw.mijo_anim_listening
     MijoMood.THINKING -> R.raw.mijo_anim_thinking
     MijoMood.HAPPY -> R.raw.mijo_anim_happy
