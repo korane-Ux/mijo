@@ -70,6 +70,7 @@ import com.mijo.recipebox.ui.AppViewModelProvider
 import com.mijo.recipebox.ui.components.AnimatedMijo
 import com.mijo.recipebox.ui.components.Mijo
 import com.mijo.recipebox.ui.components.MijoMood
+import com.mijo.recipebox.ui.components.RecipeThumb
 import com.mijo.recipebox.ui.cook.CookVoiceController
 import com.mijo.recipebox.ui.theme.Herb
 import com.mijo.recipebox.ui.theme.Ink
@@ -280,7 +281,7 @@ private fun ChatRecipeCard(recipe: RecipeEntity, onClick: () -> Unit) {
             .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(recipe.emoji, fontSize = 26.sp)
+        RecipeThumb(recipe, size = 44.dp, emojiSize = 24.sp)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(recipe.title, style = MaterialTheme.typography.titleSmall, color = Ink)

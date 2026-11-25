@@ -20,8 +20,14 @@ import com.mijo.recipebox.data.repository.RecipeRepository
 /**
  * First-launch content so the app never opens empty.
  * International on purpose: we are an international team.
+ * Photos: TheMealDB (free for educational use), loaded from the web at runtime.
  */
 object SeedData {
+
+    /** Bump when the sample content changes (2 = photos and 10 new recipes). */
+    const val VERSION = 2
+
+    private const val PHOTOS = "https://www.themealdb.com/images/media/meals/"
 
     private class Pantry(val aisle: Aisle, val emoji: String, val inPantry: Boolean)
 
@@ -61,7 +67,28 @@ object SeedData {
         "Chickpeas" to Pantry(Aisle.PANTRY, "🫘", false),
         "Strawberries" to Pantry(Aisle.PRODUCE, "🍓", false),
         "Greek yogurt" to Pantry(Aisle.DAIRY, "🥛", false),
-        "Soy sauce" to Pantry(Aisle.PANTRY, "🥫", true)
+        "Soy sauce" to Pantry(Aisle.PANTRY, "🥫", true),
+        "Crushed tomatoes" to Pantry(Aisle.PANTRY, "🥫", false),
+        "Bell pepper" to Pantry(Aisle.PRODUCE, "🫑", false),
+        "Cumin" to Pantry(Aisle.SPICES, "🧂", true),
+        "Paprika" to Pantry(Aisle.SPICES, "🌶️", true),
+        "Cinnamon" to Pantry(Aisle.SPICES, "🧂", true),
+        "Eggplant" to Pantry(Aisle.PRODUCE, "🍆", false),
+        "Zucchini" to Pantry(Aisle.PRODUCE, "🥒", false),
+        "Carrot" to Pantry(Aisle.PRODUCE, "🥕", true),
+        "Potatoes" to Pantry(Aisle.PRODUCE, "🥔", false),
+        "Green beans" to Pantry(Aisle.PRODUCE, "🥬", false),
+        "Parsley" to Pantry(Aisle.PRODUCE, "🌿", false),
+        "Ginger" to Pantry(Aisle.PRODUCE, "🌱", false),
+        "Peanuts" to Pantry(Aisle.PANTRY, "🥜", false),
+        "Corn starch" to Pantry(Aisle.PANTRY, "🌽", true),
+        "Vegetable oil" to Pantry(Aisle.PANTRY, "🛢️", true),
+        "Lasagne sheets" to Pantry(Aisle.PANTRY, "🍝", false),
+        "Olives" to Pantry(Aisle.PANTRY, "🫒", false),
+        "Couscous" to Pantry(Aisle.PANTRY, "🥣", false),
+        "Ground beef" to Pantry(Aisle.MEAT_FISH, "🥩", false),
+        "Chicken thighs" to Pantry(Aisle.MEAT_FISH, "🍗", false),
+        "Tuna" to Pantry(Aisle.MEAT_FISH, "🐟", false)
     )
 
     private fun line(name: String, quantity: Double, unit: MeasureUnit): IngredientDraft {
@@ -77,11 +104,12 @@ object SeedData {
             fun r(
                 title: String, emoji: String, category: RecipeCategory, minutes: Int, servings: Int,
                 kcal: Int, tint: Int, description: String, steps: List<String>,
-                favorite: Boolean = false, image: String? = null
+                favorite: Boolean = false, image: String? = null, photo: String? = null
             ) = RecipeEntity(
                 title = title, emoji = emoji, category = category, durationMinutes = minutes,
                 servings = servings, caloriesPerServing = kcal, tint = tint, description = description,
-                steps = steps, isFavorite = favorite, imageName = image, createdAt = clock--
+                steps = steps, isFavorite = favorite, imageName = image,
+                imageUrl = photo?.let { PHOTOS + it }, createdAt = clock--
             )
             return listOf(
                 Seed(
@@ -133,7 +161,7 @@ object SeedData {
                             "Bake for 10 minutes until bubbly and golden.",
                             "Finish with fresh basil leaves."
                         ),
-                        image = "dish_pizza"
+                        image = "dish_pizza", photo = "x0lk931587671540.jpg"
                     ),
                     listOf(
                         line("Pizza dough", 1.0, PIECE), line("Tomato", 3.0, PIECE), line("Mozzarella", 125.0, GRAM),
@@ -152,7 +180,7 @@ object SeedData {
                             "Flip and cook for 1 more minute.",
                             "Serve warm with honey."
                         ),
-                        favorite = true, image = "dish_pancakes"
+                        favorite = true, image = "dish_pancakes", photo = "rwuyqx1511383174.jpg"
                     ),
                     listOf(
                         line("Flour", 200.0, GRAM), line("Milk", 300.0, MILLILITER), line("Eggs", 2.0, PIECE),
@@ -186,7 +214,7 @@ object SeedData {
                             "Pour in the coconut milk and simmer for 10 minutes.",
                             "Add the basil and serve with the rice."
                         ),
-                        image = "dish_green_curry"
+                        image = "dish_green_curry", photo = "sstssx1487349585.jpg"
                     ),
                     listOf(
                         line("Chicken breast", 500.0, GRAM), line("Coconut milk", 1.0, CAN),
@@ -255,7 +283,8 @@ object SeedData {
                             "Blend the chickpeas with lemon juice, garlic and salt for 2 minutes.",
                             "Add the olive oil and a splash of the liquid until creamy.",
                             "Serve with a drizzle of oil on top."
-                        )
+                        ),
+                        photo = "gpon5u1763801180.jpg"
                     ),
                     listOf(
                         line("Chickpeas", 1.0, CAN), line("Lemon", 1.0, PIECE), line("Garlic", 1.0, CLOVE),
@@ -293,6 +322,209 @@ object SeedData {
                         line("Rice", 250.0, GRAM), line("Eggs", 2.0, PIECE), line("Soy sauce", 2.0, TABLESPOON),
                         line("Onion", 1.0, PIECE), line("Garlic", 2.0, CLOVE), line("Olive oil", 2.0, TABLESPOON),
                         line("Black pepper", 1.0, PINCH)
+                    )
+                ),
+                // ---- 10 recipes with photos (TheMealDB) -------------------------------------
+                Seed(
+                    r(
+                        "Shakshuka", "🍳", RecipeCategory.BREAKFAST, 25, 2, 320, 0,
+                        "Eggs gently poached in a spicy tomato and pepper sauce. Bring bread to mop it all up.",
+                        listOf(
+                            "Slice the onion and the pepper, then soften them in olive oil for 6 minutes.",
+                            "Add the garlic, cumin and paprika and stir for 1 minute.",
+                            "Pour in the crushed tomatoes and simmer for 10 minutes.",
+                            "Make 4 hollows in the sauce and crack an egg into each.",
+                            "Cover and cook for 6 minutes, until the whites are set.",
+                            "Crumble the feta on top and serve straight from the pan."
+                        ),
+                        photo = "g373701551450225.jpg"
+                    ),
+                    listOf(
+                        line("Eggs", 4.0, PIECE), line("Crushed tomatoes", 1.0, CAN), line("Bell pepper", 1.0, PIECE),
+                        line("Onion", 1.0, PIECE), line("Garlic", 2.0, CLOVE), line("Cumin", 1.0, TEASPOON),
+                        line("Paprika", 1.0, TEASPOON), line("Olive oil", 2.0, TABLESPOON), line("Feta", 50.0, GRAM),
+                        line("Salt", 1.0, PINCH)
+                    )
+                ),
+                Seed(
+                    r(
+                        "Ratatouille", "🍆", RecipeCategory.MAIN, 50, 4, 210, 1,
+                        "A sunny stew of summer vegetables from Provence. Even better the next day.",
+                        listOf(
+                            "Cut all the vegetables into bite-size cubes.",
+                            "Brown the eggplant in half the olive oil for 8 minutes, then set it aside.",
+                            "Soften the onion, peppers and zucchini in the rest of the oil for 10 minutes.",
+                            "Add the tomatoes, the garlic and the eggplant back to the pan.",
+                            "Simmer gently for 25 minutes, stirring from time to time.",
+                            "Season, tear the basil on top and serve warm or cold."
+                        ),
+                        photo = "wrpwuu1511786491.jpg"
+                    ),
+                    listOf(
+                        line("Eggplant", 1.0, PIECE), line("Zucchini", 2.0, PIECE), line("Bell pepper", 2.0, PIECE),
+                        line("Tomato", 4.0, PIECE), line("Onion", 1.0, PIECE), line("Garlic", 3.0, CLOVE),
+                        line("Olive oil", 4.0, TABLESPOON), line("Basil", 6.0, LEAF), line("Salt", 1.0, PINCH),
+                        line("Black pepper", 1.0, PINCH)
+                    )
+                ),
+                Seed(
+                    r(
+                        "Kung Pao Chicken", "🥜", RecipeCategory.MAIN, 25, 2, 540, 2,
+                        "Crispy chicken, crunchy peanuts and a sticky, spicy-sweet sauce from Sichuan.",
+                        listOf(
+                            "Cook the rice for 12 minutes.",
+                            "Cut the chicken into cubes and toss it with 1 tbsp of soy sauce and the corn starch.",
+                            "Stir-fry the chicken in hot oil for 5 minutes, until golden.",
+                            "Add the garlic, ginger and chili and cook for 1 minute.",
+                            "Pour in the rest of the soy sauce mixed with the sugar and let it thicken for 2 minutes.",
+                            "Add the peanuts and serve over the rice."
+                        ),
+                        photo = "1525872624.jpg"
+                    ),
+                    listOf(
+                        line("Chicken breast", 400.0, GRAM), line("Peanuts", 50.0, GRAM), line("Soy sauce", 3.0, TABLESPOON),
+                        line("Corn starch", 1.0, TABLESPOON), line("Sugar", 1.0, TEASPOON), line("Garlic", 2.0, CLOVE),
+                        line("Ginger", 10.0, GRAM), line("Chili flakes", 1.0, TEASPOON), line("Rice", 200.0, GRAM),
+                        line("Vegetable oil", 2.0, TABLESPOON)
+                    )
+                ),
+                Seed(
+                    r(
+                        "Chicken Karaage", "🍗", RecipeCategory.SNACK, 30, 3, 480, 2,
+                        "Japanese fried chicken: juicy inside, shatteringly crisp outside.",
+                        listOf(
+                            "Cut the chicken into large bite-size pieces.",
+                            "Marinate it with the soy sauce, grated ginger and garlic for 15 minutes.",
+                            "Coat each piece in corn starch.",
+                            "Fry in hot oil for 5 minutes, in small batches.",
+                            "Drain on paper towel and serve with lemon wedges."
+                        ),
+                        photo = "tyywsw1505930373.jpg"
+                    ),
+                    listOf(
+                        line("Chicken thighs", 500.0, GRAM), line("Soy sauce", 3.0, TABLESPOON), line("Ginger", 10.0, GRAM),
+                        line("Garlic", 2.0, CLOVE), line("Corn starch", 6.0, TABLESPOON), line("Vegetable oil", 500.0, MILLILITER),
+                        line("Lemon", 1.0, PIECE)
+                    )
+                ),
+                Seed(
+                    r(
+                        "Moussaka", "🍆", RecipeCategory.MAIN, 90, 6, 620, 3,
+                        "Layers of eggplant, spiced beef and a golden béchamel. A Greek Sunday classic.",
+                        listOf(
+                            "Slice the eggplants, brush them with oil and roast them at 200°C for 20 minutes.",
+                            "Brown the beef with the onion and garlic for 8 minutes.",
+                            "Add the tomatoes and the cinnamon and simmer for 15 minutes.",
+                            "Melt the butter, stir in the flour, then whisk in the milk until thick to make the béchamel.",
+                            "Layer eggplant, meat sauce and eggplant again, then pour the béchamel on top and add the parmesan.",
+                            "Bake at 180°C for 40 minutes and let it rest before cutting."
+                        ),
+                        photo = "ctg8jd1585563097.jpg"
+                    ),
+                    listOf(
+                        line("Eggplant", 3.0, PIECE), line("Ground beef", 500.0, GRAM), line("Onion", 1.0, PIECE),
+                        line("Garlic", 2.0, CLOVE), line("Crushed tomatoes", 1.0, CAN), line("Cinnamon", 1.0, TEASPOON),
+                        line("Milk", 500.0, MILLILITER), line("Butter", 50.0, GRAM), line("Flour", 50.0, GRAM),
+                        line("Parmesan", 50.0, GRAM), line("Olive oil", 4.0, TABLESPOON)
+                    )
+                ),
+                Seed(
+                    r(
+                        "Lasagne", "🍝", RecipeCategory.MAIN, 75, 6, 650, 0,
+                        "The comforting Italian bake: rich meat sauce, creamy béchamel and melted cheese.",
+                        listOf(
+                            "Brown the beef with the onion and garlic for 8 minutes.",
+                            "Add the tomatoes and the basil and simmer for 20 minutes.",
+                            "Make a béchamel: melt the butter, add the flour, then whisk in the milk for 5 minutes.",
+                            "In a baking dish, alternate meat sauce, lasagne sheets and béchamel, three times.",
+                            "Finish with the mozzarella and the parmesan.",
+                            "Bake at 180°C for 35 minutes."
+                        ),
+                        photo = "wtsvxx1511296896.jpg"
+                    ),
+                    listOf(
+                        line("Lasagne sheets", 250.0, GRAM), line("Ground beef", 500.0, GRAM), line("Crushed tomatoes", 2.0, CAN),
+                        line("Onion", 1.0, PIECE), line("Garlic", 2.0, CLOVE), line("Milk", 600.0, MILLILITER),
+                        line("Butter", 50.0, GRAM), line("Flour", 50.0, GRAM), line("Mozzarella", 125.0, GRAM),
+                        line("Parmesan", 50.0, GRAM), line("Basil", 6.0, LEAF)
+                    )
+                ),
+                Seed(
+                    r(
+                        "Chocolate Gateau", "🎂", RecipeCategory.DESSERT, 45, 8, 410, 5,
+                        "A dense, melting French chocolate cake. Five ingredients, zero stress.",
+                        listOf(
+                            "Preheat the oven to 180°C.",
+                            "Melt the chocolate and the butter together over low heat.",
+                            "Whisk the eggs with the sugar until pale, about 3 minutes.",
+                            "Fold in the chocolate, then the flour.",
+                            "Pour into a buttered tin and bake for 25 minutes.",
+                            "Let it cool for 15 minutes before taking it out of the tin."
+                        ),
+                        favorite = true, photo = "tqtywx1468317395.jpg"
+                    ),
+                    listOf(
+                        line("Dark chocolate", 200.0, GRAM), line("Butter", 150.0, GRAM), line("Sugar", 150.0, GRAM),
+                        line("Eggs", 4.0, PIECE), line("Flour", 50.0, GRAM)
+                    )
+                ),
+                Seed(
+                    r(
+                        "Tuna Niçoise", "🥗", RecipeCategory.SALAD, 25, 2, 450, 4,
+                        "The salad of Nice: tuna, eggs, green beans, potatoes and olives.",
+                        listOf(
+                            "Boil the potatoes for 15 minutes, adding the green beans for the last 4 minutes.",
+                            "Boil the eggs for 8 minutes, then cool them in cold water.",
+                            "Cut the potatoes, tomatoes and eggs into quarters.",
+                            "Arrange everything on a plate with the tuna and the olives.",
+                            "Dress with olive oil, lemon juice and a pinch of salt."
+                        ),
+                        photo = "yypwwq1511304979.jpg"
+                    ),
+                    listOf(
+                        line("Tuna", 1.0, CAN), line("Eggs", 2.0, PIECE), line("Green beans", 150.0, GRAM),
+                        line("Potatoes", 300.0, GRAM), line("Tomato", 2.0, PIECE), line("Olives", 50.0, GRAM),
+                        line("Olive oil", 3.0, TABLESPOON), line("Lemon", 0.5, PIECE), line("Salt", 1.0, PINCH)
+                    )
+                ),
+                Seed(
+                    r(
+                        "Falafel", "🧆", RecipeCategory.SNACK, 40, 4, 330, 1,
+                        "Crispy, herby chickpea balls from the Middle East. Perfect in a wrap with hummus.",
+                        listOf(
+                            "Drain the chickpeas and dry them well.",
+                            "Blend them with the onion, garlic, parsley, cumin and salt into a coarse paste.",
+                            "Stir in the flour and shape into small balls.",
+                            "Chill for 15 minutes so they hold together.",
+                            "Fry for 4 minutes until deep golden, then drain."
+                        ),
+                        photo = "u5e9qq1763795441.jpg"
+                    ),
+                    listOf(
+                        line("Chickpeas", 1.0, CAN), line("Onion", 1.0, PIECE), line("Garlic", 2.0, CLOVE),
+                        line("Parsley", 20.0, GRAM), line("Cumin", 1.0, TEASPOON), line("Flour", 2.0, TABLESPOON),
+                        line("Vegetable oil", 300.0, MILLILITER), line("Salt", 1.0, PINCH)
+                    )
+                ),
+                Seed(
+                    r(
+                        "Chicken Couscous", "🥘", RecipeCategory.MAIN, 50, 4, 560, 2,
+                        "A fragrant Moroccan one-pot with tender chicken, vegetables and fluffy couscous.",
+                        listOf(
+                            "Brown the chicken in olive oil for 8 minutes.",
+                            "Add the onion, carrots, cumin and cinnamon and stir for 2 minutes.",
+                            "Cover with water and simmer for 25 minutes.",
+                            "Add the zucchini and the chickpeas for the last 10 minutes.",
+                            "Pour boiling water over the couscous, cover and let it swell for 5 minutes.",
+                            "Fluff the couscous with a fork and serve with the chicken and its broth."
+                        ),
+                        photo = "qxytrx1511304021.jpg"
+                    ),
+                    listOf(
+                        line("Chicken thighs", 600.0, GRAM), line("Couscous", 300.0, GRAM), line("Carrot", 2.0, PIECE),
+                        line("Zucchini", 1.0, PIECE), line("Chickpeas", 1.0, CAN), line("Onion", 1.0, PIECE),
+                        line("Cumin", 1.0, TEASPOON), line("Cinnamon", 1.0, TEASPOON), line("Olive oil", 2.0, TABLESPOON),
+                        line("Salt", 1.0, PINCH)
                     )
                 )
             )

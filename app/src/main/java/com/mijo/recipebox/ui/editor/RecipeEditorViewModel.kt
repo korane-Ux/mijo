@@ -37,6 +37,7 @@ data class EditorUiState(
     val calories: String = "",
     val emoji: String = "🍲",
     val tint: Int = 0,
+    val imageUrl: String = "",
     val ingredients: List<EditorIngredientRow> = listOf(EditorIngredientRow(1)),
     val steps: List<EditorStep> = listOf(EditorStep(2)),
     val knownIngredients: List<IngredientEntity> = emptyList(),
@@ -83,6 +84,7 @@ class RecipeEditorViewModel(
                         calories = if (r.caloriesPerServing > 0) r.caloriesPerServing.toString() else "",
                         emoji = r.emoji,
                         tint = r.tint,
+                        imageUrl = r.imageUrl.orEmpty(),
                         ingredients = detail.lines.map { line ->
                             EditorIngredientRow(
                                 key = key(),
@@ -108,6 +110,7 @@ class RecipeEditorViewModel(
     fun onServingsChange(v: Int) = _state.update { it.copy(servings = v) }
     fun onEmojiChange(v: String) = _state.update { it.copy(emoji = v) }
     fun onTintChange(v: Int) = _state.update { it.copy(tint = v) }
+    fun onImageUrlChange(v: String) = _state.update { it.copy(imageUrl = v.trim()) }
 
     fun addIngredient() = _state.update { it.copy(ingredients = it.ingredients + EditorIngredientRow(key())) }
     fun removeIngredient(key: Long) = _state.update { s ->
@@ -147,7 +150,8 @@ class RecipeEditorViewModel(
                 caloriesPerServing = s.calories.toIntOrNull() ?: 0,
                 steps = s.steps.map { it.text.trim() }.filter { it.isNotEmpty() },
                 emoji = s.emoji,
-                tint = s.tint
+                tint = s.tint,
+                imageUrl = s.imageUrl.takeIf { it.startsWith("http") }
             )
             val drafts = s.ingredients.filter { it.isValid }.map {
                 IngredientDraft(name = it.name, quantity = Quantities.parse(it.quantity) ?: 1.0, unit = it.unit)

@@ -36,11 +36,13 @@ class AppContainer(context: Context) {
     fun seedIfNeeded() {
         appScope.launch {
             runCatching {
-                if (!preferences.current().seeded && recipeRepository.countRecipes() == 0) {
+                // Insert the sample recipes on first launch, and again after a database upgrade
+                // (version 2 added photos), but never on top of the user's own recipes.
+                if (preferences.current().seedVersion < SeedData.VERSION && recipeRepository.countRecipes() == 0) {
                     SeedData.insertInto(recipeRepository)
-                    Log.i(TAG, "Seed data inserted")
+                    Log.i(TAG, "Seed data v${SeedData.VERSION} inserted")
                 }
-                preferences.markSeeded()
+                preferences.markSeeded(SeedData.VERSION)
             }.onFailure { Log.e(TAG, "Seeding failed", it) }
         }
     }

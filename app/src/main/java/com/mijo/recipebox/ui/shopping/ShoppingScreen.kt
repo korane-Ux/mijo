@@ -72,6 +72,7 @@ import com.mijo.recipebox.domain.shopping.Quantities
 import com.mijo.recipebox.ui.AppViewModelProvider
 import com.mijo.recipebox.ui.components.EmptyState
 import com.mijo.recipebox.ui.components.MijoMood
+import com.mijo.recipebox.ui.components.RecipeThumb
 import com.mijo.recipebox.ui.components.ServingsStepper
 import com.mijo.recipebox.ui.theme.Cream
 import com.mijo.recipebox.ui.theme.Herb
@@ -306,10 +307,7 @@ private fun RecipePlanner(
                         .padding(12.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(recipeTint(recipe.tint)),
-                            contentAlignment = Alignment.Center
-                        ) { Text(recipe.emoji, fontSize = 24.sp) }
+                        RecipeThumb(recipe, size = 44.dp, emojiSize = 24.sp)
                         Spacer(Modifier.width(12.dp))
                         Text(recipe.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                         Checkbox(

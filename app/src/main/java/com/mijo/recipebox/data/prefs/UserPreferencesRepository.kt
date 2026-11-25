@@ -29,7 +29,8 @@ data class UserPreferences(
     val defaultServings: Int = 2,
     val voiceLanguage: VoiceLanguage = VoiceLanguage.ENGLISH,
     val readStepsAloud: Boolean = true,
-    val seeded: Boolean = false
+    /** Version of the sample recipes already inserted (0 = never). */
+    val seedVersion: Int = 0
 )
 
 /** Small key-value settings (onboarding answers) stored with Jetpack DataStore. */
@@ -45,7 +46,7 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
                 voiceLanguage = VoiceLanguage.entries.firstOrNull { it.name == prefs[VOICE_LANGUAGE] }
                     ?: VoiceLanguage.ENGLISH,
                 readStepsAloud = prefs[READ_ALOUD] ?: true,
-                seeded = prefs[SEEDED] ?: false
+                seedVersion = prefs[SEED_VERSION] ?: 0
             )
         }
 
@@ -68,8 +69,8 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[READ_ALOUD] = enabled }
     }
 
-    suspend fun markSeeded() {
-        dataStore.edit { it[SEEDED] = true }
+    suspend fun markSeeded(version: Int) {
+        dataStore.edit { it[SEED_VERSION] = version }
     }
 
     private companion object {
@@ -78,6 +79,6 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
         val DEFAULT_SERVINGS = intPreferencesKey("default_servings")
         val VOICE_LANGUAGE = stringPreferencesKey("voice_language")
         val READ_ALOUD = booleanPreferencesKey("read_steps_aloud")
-        val SEEDED = booleanPreferencesKey("seeded")
+        val SEED_VERSION = intPreferencesKey("seed_version")
     }
 }

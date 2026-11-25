@@ -20,6 +20,8 @@ data class RecipeEntity(
     val tint: Int = 0,
     /** Optional drawable name (e.g. "dish_avocado_toast") shown instead of the emoji when present. */
     val imageName: String? = null,
+    /** Optional photo on the web (loaded with Coil; the emoji is shown offline or while loading). */
+    val imageUrl: String? = null,
     val isFavorite: Boolean = false,
     val createdAt: Long = System.currentTimeMillis()
 )

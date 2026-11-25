@@ -79,6 +79,7 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.extended)
 
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.coil.compose) // recipe photos loaded from the web
 
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)

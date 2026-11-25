@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -43,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -55,26 +57,73 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.SubcomposeAsyncImage
 import com.mijo.recipebox.data.local.entity.RecipeEntity
 import com.mijo.recipebox.ui.theme.Ink
 import com.mijo.recipebox.ui.theme.InkSoft
 import com.mijo.recipebox.ui.theme.Tomato
 import com.mijo.recipebox.ui.theme.recipeTint
 
-/** The dish picture if a drawable named recipe.imageName exists, otherwise a big emoji. */
+/** How a recipe is pictured: a cut-out dish (floats over its plate), a photo (fills it) or an emoji. */
+enum class DishStyle { CUTOUT, PHOTO, EMOJI }
+
+/** Id of the local cut-out drawable named recipe.imageName, or 0 when the team has not added it. */
 @SuppressLint("DiscouragedApi")
 @Composable
-fun RecipeVisual(recipe: RecipeEntity, modifier: Modifier = Modifier, emojiSize: TextUnit = 72.sp) {
+fun rememberDishDrawable(recipe: RecipeEntity): Int {
     val context = LocalContext.current
-    val resId = remember(recipe.imageName) {
+    return remember(recipe.imageName) {
         recipe.imageName?.let { context.resources.getIdentifier(it, "drawable", context.packageName) } ?: 0
     }
-    if (resId != 0) {
-        Image(painterResource(resId), contentDescription = recipe.title, contentScale = ContentScale.Fit, modifier = modifier)
-    } else {
-        Box(modifier, contentAlignment = Alignment.Center) {
-            Text(recipe.emoji, fontSize = emojiSize, lineHeight = emojiSize)
-        }
+}
+
+@Composable
+fun dishStyle(recipe: RecipeEntity): DishStyle = when {
+    rememberDishDrawable(recipe) != 0 -> DishStyle.CUTOUT
+    !recipe.imageUrl.isNullOrBlank() -> DishStyle.PHOTO
+    else -> DishStyle.EMOJI
+}
+
+/**
+ * The dish picture. Priority: local cut-out drawable, then the web photo (Coil),
+ * then the emoji, which is also shown while the photo loads or when there is no network.
+ */
+@Composable
+fun RecipeVisual(recipe: RecipeEntity, modifier: Modifier = Modifier, emojiSize: TextUnit = 72.sp) {
+    val resId = rememberDishDrawable(recipe)
+    val url = recipe.imageUrl
+    when {
+        resId != 0 -> Image(painterResource(resId), contentDescription = recipe.title, contentScale = ContentScale.Fit, modifier = modifier)
+        !url.isNullOrBlank() -> SubcomposeAsyncImage(
+            model = url,
+            contentDescription = recipe.title,
+            contentScale = ContentScale.Crop,
+            modifier = modifier,
+            loading = { EmojiDish(recipe.emoji, emojiSize, Modifier.fillMaxSize()) },
+            error = { EmojiDish(recipe.emoji, emojiSize, Modifier.fillMaxSize()) }
+        )
+        else -> EmojiDish(recipe.emoji, emojiSize, modifier)
+    }
+}
+
+@Composable
+private fun EmojiDish(emoji: String, size: TextUnit, modifier: Modifier) {
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Text(emoji, fontSize = size, lineHeight = size)
+    }
+}
+
+/** Small square (or round) picture of a recipe, for chat cards, planners and the editor preview. */
+@Composable
+fun RecipeThumb(
+    recipe: RecipeEntity,
+    size: Dp,
+    modifier: Modifier = Modifier,
+    emojiSize: TextUnit = 24.sp,
+    shape: Shape = RoundedCornerShape(12.dp)
+) {
+    Box(modifier.size(size).clip(shape).background(recipeTint(recipe.tint)), contentAlignment = Alignment.Center) {
+        RecipeVisual(recipe, Modifier.fillMaxSize(), emojiSize)
     }
 }
 
@@ -119,19 +168,31 @@ fun RecipeCard(
     modifier: Modifier = Modifier,
     badge: String? = null
 ) {
+    val style = dishStyle(recipe)
     Column(modifier.clip(RoundedCornerShape(28.dp)).clickable(onClick = onClick)) {
         Box(Modifier.fillMaxWidth().height(156.dp)) {
-            Box(
-                Modifier
-                    .matchParentSize()
-                    .padding(top = 28.dp)
-                    .clip(RoundedCornerShape(28.dp))
-                    .background(recipeTint(recipe.tint))
-            )
-            RecipeVisual(recipe, Modifier.align(Alignment.Center).size(128.dp), emojiSize = 76.sp)
+            if (style == DishStyle.PHOTO) {
+                // A photo fills its plate
+                RecipeVisual(
+                    recipe,
+                    Modifier.matchParentSize().clip(RoundedCornerShape(28.dp)).background(recipeTint(recipe.tint)),
+                    emojiSize = 76.sp
+                )
+            } else {
+                // A cut-out dish or an emoji floats above its tinted plate
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .padding(top = 28.dp)
+                        .clip(RoundedCornerShape(28.dp))
+                        .background(recipeTint(recipe.tint))
+                )
+                RecipeVisual(recipe, Modifier.align(Alignment.Center).size(128.dp), emojiSize = 76.sp)
+            }
             FavoriteButton(
                 recipe.isFavorite, onToggleFavorite,
-                Modifier.align(Alignment.TopEnd).padding(top = 38.dp, end = 10.dp), size = 32.dp
+                Modifier.align(Alignment.TopEnd).padding(top = if (style == DishStyle.PHOTO) 10.dp else 38.dp, end = 10.dp),
+                size = 32.dp
             )
             if (badge != null) {
                 Surface(
@@ -181,11 +242,12 @@ fun RecipeRow(
         modifier = modifier.fillMaxWidth()
     ) {
         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            val photo = dishStyle(recipe) == DishStyle.PHOTO
             Box(
                 Modifier.size(72.dp).clip(RoundedCornerShape(18.dp)).background(recipeTint(recipe.tint)),
                 contentAlignment = Alignment.Center
             ) {
-                RecipeVisual(recipe, Modifier.size(64.dp), emojiSize = 38.sp)
+                RecipeVisual(recipe, if (photo) Modifier.fillMaxSize() else Modifier.size(64.dp), emojiSize = 38.sp)
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {

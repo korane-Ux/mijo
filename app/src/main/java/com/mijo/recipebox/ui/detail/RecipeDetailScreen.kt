@@ -59,6 +59,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -70,7 +71,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mijo.recipebox.data.local.entity.RecipeEntity
 import com.mijo.recipebox.domain.voice.StepTimers
 import com.mijo.recipebox.ui.AppViewModelProvider
+import com.mijo.recipebox.ui.components.DishStyle
 import com.mijo.recipebox.ui.components.EmptyState
+import com.mijo.recipebox.ui.components.dishStyle
 import com.mijo.recipebox.ui.components.FavoriteButton
 import com.mijo.recipebox.ui.components.MijoMood
 import com.mijo.recipebox.ui.components.RecipeVisual
@@ -197,8 +200,20 @@ private fun Hero(
     onDelete: () -> Unit
 ) {
     var menu by remember { mutableStateOf(false) }
+    val photo = dishStyle(recipe) == DishStyle.PHOTO
     Box(Modifier.fillMaxWidth().height(340.dp).background(recipeTint(recipe.tint))) {
-        RecipeVisual(recipe, Modifier.align(Alignment.Center).offset(y = 6.dp).size(250.dp), emojiSize = 150.sp)
+        if (photo) {
+            RecipeVisual(recipe, Modifier.matchParentSize(), emojiSize = 150.sp)
+            // soft shade so the round buttons stay readable on any photo
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(140.dp)
+                    .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.30f), Color.Transparent)))
+            )
+        } else {
+            RecipeVisual(recipe, Modifier.align(Alignment.Center).offset(y = 6.dp).size(250.dp), emojiSize = 150.sp)
+        }
         Row(
             Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically

@@ -20,7 +20,7 @@ import com.mijo.recipebox.data.local.entity.ShoppingItemEntity
         RecipeIngredientCrossRef::class,
         ShoppingItemEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 @TypeConverters(Converters::class)

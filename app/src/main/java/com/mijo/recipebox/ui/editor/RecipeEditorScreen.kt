@@ -61,9 +61,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mijo.recipebox.data.local.entity.IngredientEntity
 import com.mijo.recipebox.data.local.entity.MeasureUnit
 import com.mijo.recipebox.data.local.entity.RecipeCategory
+import com.mijo.recipebox.data.local.entity.RecipeEntity
 import com.mijo.recipebox.domain.TextNormalizer
 import com.mijo.recipebox.ui.AppViewModelProvider
 import com.mijo.recipebox.ui.components.Pill
+import com.mijo.recipebox.ui.components.RecipeThumb
 import com.mijo.recipebox.ui.components.ServingsStepper
 import com.mijo.recipebox.ui.theme.Ink
 import com.mijo.recipebox.ui.theme.InkSoft
@@ -101,10 +103,18 @@ fun RecipeEditorScreen(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)
         ) {
             // --- Look of the card -------------------------------------------------
-            Box(
-                Modifier.align(Alignment.CenterHorizontally).size(128.dp).clip(CircleShape).background(recipeTint(state.tint)),
-                contentAlignment = Alignment.Center
-            ) { Text(state.emoji, fontSize = 64.sp) }
+            RecipeThumb(
+                recipe = RecipeEntity(
+                    title = state.title,
+                    emoji = state.emoji,
+                    tint = state.tint,
+                    imageUrl = state.imageUrl.takeIf { it.startsWith("http") }
+                ),
+                size = 128.dp,
+                emojiSize = 64.sp,
+                shape = CircleShape,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            )
             Spacer(Modifier.height(12.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
                 items(foodEmojis) { emoji ->
@@ -150,6 +160,13 @@ fun RecipeEditorScreen(
                 onValueChange = viewModel::onDescriptionChange,
                 label = "Short description (optional)",
                 singleLine = false
+            )
+            Spacer(Modifier.height(10.dp))
+            MijoField(
+                value = state.imageUrl,
+                onValueChange = viewModel::onImageUrlChange,
+                label = "Photo link (optional, https://…)",
+                keyboardType = KeyboardType.Uri
             )
             Spacer(Modifier.height(12.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
