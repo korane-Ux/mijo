@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window theme. The real design system lives in Compose (ui/theme). -->
+    <style name="Theme.Mijo" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/cream</item>
+        <item name="android:colorAccent">@color/tomato</item>
+    </style>
+</resources>
