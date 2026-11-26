@@ -148,7 +148,7 @@ object SeedData {
                             "Serve with grated parmesan."
                         ),
                         image = "dish_spaghetti",
-                        photo = unsplash("1622973536968-3ead9e780960")
+                        photo = unsplash("1726617956130-20bc88890acb")
                     ),
                     listOf(
                         line("Spaghetti", 200.0, GRAM), line("Garlic", 4.0, CLOVE), line("Olive oil", 4.0, TABLESPOON),
