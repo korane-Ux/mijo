@@ -20,7 +20,8 @@ import com.mijo.recipebox.data.repository.RecipeRepository
 /**
  * First-launch content so the app never opens empty.
  * International on purpose: we are an international team.
- * Photos: TheMealDB (free for educational use), loaded from the web at runtime.
+ * Photos: TheMealDB (free for educational use) and Unsplash (Unsplash License),
+ * loaded from the web at runtime.
  */
 object SeedData {
 
@@ -28,6 +29,9 @@ object SeedData {
     const val VERSION = 2
 
     private const val PHOTOS = "https://www.themealdb.com/images/media/meals/"
+
+    /** Free Unsplash photo (Unsplash License), resized and served as JPEG by their CDN. */
+    private fun unsplash(id: String) = "https://images.unsplash.com/photo-$id?w=800&q=80&fm=jpg&fit=crop"
 
     private class Pantry(val aisle: Aisle, val emoji: String, val inPantry: Boolean)
 
@@ -109,7 +113,7 @@ object SeedData {
                 title = title, emoji = emoji, category = category, durationMinutes = minutes,
                 servings = servings, caloriesPerServing = kcal, tint = tint, description = description,
                 steps = steps, isFavorite = favorite, imageName = image,
-                imageUrl = photo?.let { PHOTOS + it }, createdAt = clock--
+                imageUrl = photo?.let { if (it.startsWith("http")) it else PHOTOS + it }, createdAt = clock--
             )
             return listOf(
                 Seed(
@@ -123,7 +127,8 @@ object SeedData {
                             "Spread the avocado on the toast.",
                             "Place the egg on top and sprinkle with chili flakes."
                         ),
-                        favorite = true, image = "dish_avocado_toast"
+                        favorite = true, image = "dish_avocado_toast",
+                        photo = unsplash("1772717737730-85eff61606c8")
                     ),
                     listOf(
                         line("Bread", 2.0, SLICE), line("Avocado", 1.0, PIECE), line("Eggs", 1.0, PIECE),
@@ -142,7 +147,8 @@ object SeedData {
                             "Toss the drained pasta in the pan with a splash of pasta water.",
                             "Serve with grated parmesan."
                         ),
-                        image = "dish_spaghetti"
+                        image = "dish_spaghetti",
+                        photo = unsplash("1622973536968-3ead9e780960")
                     ),
                     listOf(
                         line("Spaghetti", 200.0, GRAM), line("Garlic", 4.0, CLOVE), line("Olive oil", 4.0, TABLESPOON),
@@ -195,7 +201,8 @@ object SeedData {
                             "Put the banana, oats, milk and honey in a blender.",
                             "Blend for 1 minute until creamy.",
                             "Pour into a tall glass and enjoy right away."
-                        )
+                        ),
+                        photo = unsplash("1772476379214-51ae0dc2a9e5")
                     ),
                     listOf(
                         line("Banana", 1.0, PIECE), line("Oats", 30.0, GRAM), line("Milk", 250.0, MILLILITER),
@@ -232,7 +239,8 @@ object SeedData {
                             "Fry the slices for 3 minutes on each side until golden.",
                             "Drain on paper towel and sprinkle with a pinch of salt."
                         ),
-                        image = "dish_plantains"
+                        image = "dish_plantains",
+                        photo = unsplash("1788530757669-417558f26bef")
                     ),
                     listOf(
                         line("Plantain", 2.0, PIECE), line("Olive oil", 6.0, TABLESPOON), line("Salt", 1.0, PINCH)
@@ -248,7 +256,8 @@ object SeedData {
                             "Combine everything in a bowl and add the feta on top.",
                             "Drizzle with olive oil and season with salt and pepper."
                         ),
-                        image = "dish_greek_salad"
+                        image = "dish_greek_salad",
+                        photo = unsplash("1778449532114-430396ada55b")
                     ),
                     listOf(
                         line("Tomato", 2.0, PIECE), line("Cucumber", 1.0, PIECE), line("Feta", 100.0, GRAM),
@@ -267,7 +276,8 @@ object SeedData {
                             "Microwave for 1 minute and 20 seconds.",
                             "Let it rest for 1 minute before eating."
                         ),
-                        image = "dish_mug_cake"
+                        image = "dish_mug_cake",
+                        photo = "twspvx1511784937.jpg"
                     ),
                     listOf(
                         line("Dark chocolate", 30.0, GRAM), line("Butter", 2.0, TABLESPOON), line("Sugar", 3.0, TABLESPOON),
@@ -299,7 +309,8 @@ object SeedData {
                             "Spoon the yogurt into a bowl.",
                             "Slice the strawberries and arrange them on top.",
                             "Sprinkle with oats and drizzle with honey."
-                        )
+                        ),
+                        photo = unsplash("1673646961362-659b4680b9ee")
                     ),
                     listOf(
                         line("Greek yogurt", 200.0, GRAM), line("Strawberries", 100.0, GRAM), line("Oats", 20.0, GRAM),
@@ -316,7 +327,8 @@ object SeedData {
                             "Push them aside, scramble the eggs in the pan for 1 minute.",
                             "Add the cooked rice and the soy sauce and stir-fry for 4 minutes.",
                             "Taste, add pepper and serve hot."
-                        )
+                        ),
+                        photo = unsplash("1603133872878-684f208fb84b")
                     ),
                     listOf(
                         line("Rice", 250.0, GRAM), line("Eggs", 2.0, PIECE), line("Soy sauce", 2.0, TABLESPOON),
